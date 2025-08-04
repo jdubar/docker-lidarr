@@ -1,0 +1,29 @@
+services:
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: lidarr
+    env_file:
+      - ../.env
+    volumes:
+      - /media/docker_volumes/lidarr:/config
+      - /media/libraries/music:/music
+      - /media/usenet:/usenet
+    restart: unless-stopped # Automatically restart Sonarr unless explicitly stopped
+    healthcheck:
+      test: [ "CMD", "curl", "--fail", "http://127.0.0.1:8686/lidarr/ping" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.lidarr.rule=Host(`lidarr.${DOMAIN}`)"
+      - "traefik.http.routers.lidarr.entrypoints=https"
+      - "traefik.http.routers.lidarr.tls=true"
+      - "traefik.http.services.lidarr.loadbalancer.server.port=8686"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
